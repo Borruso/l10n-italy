@@ -3,7 +3,7 @@
 #  Copyright 2024 Simone Rubino - Aion Tech
 #  License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from datetime import date, datetime
+from datetime import date
 
 from dateutil.rrule import MONTHLY
 
@@ -22,8 +22,8 @@ class TestVATStatementCommon(TestItEdiReverseCharge):
             {"name": "Fiscal year", "company_id": False, "allow_overlap": False}
         )
         generator = cls.env["date.range.generator"]
-        current_datetime = datetime(2020, month=6, day=15)
-        previous_datetime = datetime(2019, month=6, day=15)
+        current_datetime = date(2020, month=6, day=15)
+        previous_datetime = date(2019, month=6, day=15)
         generator = generator.create(
             {
                 "date_start": f"{current_datetime:%Y}-01-01",
@@ -46,7 +46,7 @@ class TestVATStatementCommon(TestItEdiReverseCharge):
             }
         )
         prev_year_generator.action_apply()
-        current_date = current_datetime.date()
+        current_date = current_datetime
         cls.current_period = cls.env["date.range"].search(
             [("date_start", "<=", current_date), ("date_end", ">=", current_date)]
         )

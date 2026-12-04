@@ -79,7 +79,7 @@
                                 string="Add period"
                                 colspan="2"
                                 invisible="state in ['confirmed', 'paid']"
-                                icon="fa-plus"
+                                data-icon="add"
                             />
                             <span>&amp;nbsp;</span>
                             <button
@@ -88,7 +88,7 @@
                                 string="Remove period"
                                 colspan="2"
                                 invisible="state in ['confirmed', 'paid']"
-                                icon="fa-minus"
+                                data-icon="remove"
                             />
                         </div>
                         <field name="date_range_ids" nolabel="1" readonly="1" />

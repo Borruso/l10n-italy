@@ -206,11 +206,7 @@ class AccountVatPeriodEndStatement(models.Model):
         compute="_compute_deductible_vat_amount",
         digits="Account",
     )
-    journal_id = fields.Many2one(
-        "account.journal",
-        "Journal",
-        required=True,
-    )
+    journal_id = fields.Many2one("account.journal", required=True)
     date = fields.Date(
         required=True,
         default=fields.Date.context_today,
@@ -225,10 +221,7 @@ class AccountVatPeriodEndStatement(models.Model):
         readonly=True,
         default="draft",
     )
-    payment_term_id = fields.Many2one(
-        "account.payment.term",
-        "Payment Term",
-    )
+    payment_term_id = fields.Many2one("account.payment.term")
     reconciled = fields.Boolean(
         "Paid/Reconciled",
         compute="_compute_residual",
@@ -257,11 +250,7 @@ class AccountVatPeriodEndStatement(models.Model):
     )
     fiscal_page_base = fields.Integer("Last printed page", required=True, default=0)
     fiscal_year = fields.Char("Fiscal year for report")
-    company_id = fields.Many2one(
-        "res.company",
-        "Company",
-        default=lambda self: self.env.company,
-    )
+    company_id = fields.Many2one("res.company", default=lambda self: self.env.company)
     annual = fields.Boolean("Annual prospect")
     account_ids = fields.Many2many(
         "account.account",
@@ -728,28 +717,21 @@ class AccountVatPeriodEndStatement(models.Model):
         for tax in taxes:
             debit_accounts = tax._get_debit_accounts()
             credit_accounts = tax._get_credit_accounts()
-            if debit_accounts:
-                if (
-                    all(
-                        [
-                            acc_id in statement.account_ids.ids
-                            for acc_id in debit_accounts.ids
-                        ]
-                    )
-                    or not statement.account_ids
-                ):
-                    self._set_debit_lines(tax, debit_line_ids, statement)
-            if credit_accounts:
-                if (
-                    all(
-                        [
-                            acc_id in statement.account_ids.ids
-                            for acc_id in credit_accounts.ids
-                        ]
-                    )
-                    or not statement.account_ids
-                ):
-                    self._set_credit_lines(tax, credit_line_ids, statement)
+            if debit_accounts and (
+                all(
+                    acc_id in statement.account_ids.ids for acc_id in debit_accounts.ids
+                )
+                or not statement.account_ids
+            ):
+                self._set_debit_lines(tax, debit_line_ids, statement)
+            if credit_accounts and (
+                all(
+                    acc_id in statement.account_ids.ids
+                    for acc_id in credit_accounts.ids
+                )
+                or not statement.account_ids
+            ):
+                self._set_credit_lines(tax, credit_line_ids, statement)
 
         return credit_line_ids, debit_line_ids
 
@@ -766,13 +748,13 @@ class AccountVatPeriodEndStatement(models.Model):
 
     def get_account_interest(self):
         company = self.env.company
-        if company.of_account_end_vat_statement_interest or any(
-            [s.interest for s in self]
-        ):
-            if not company.of_account_end_vat_statement_interest_account_id:
-                raise UserError(
-                    self.env._("The account for vat interest must be configurated")
-                )
+        if (
+            company.of_account_end_vat_statement_interest
+            or any(s.interest for s in self)
+        ) and not company.of_account_end_vat_statement_interest_account_id:
+            raise UserError(
+                self.env._("The account for vat interest must be configurated")
+            )
 
         return company.of_account_end_vat_statement_interest_account_id
 
@@ -781,8 +763,8 @@ class StatementDebitAccountLine(models.Model):
     _name = "statement.debit.account.line"
     _description = "VAT Settlement debit account line"
 
-    account_id = fields.Many2one("account.account", "Account", required=False)
-    tax_id = fields.Many2one("account.tax", "Tax", required=True)
+    account_id = fields.Many2one("account.account", required=False)
+    tax_id = fields.Many2one("account.tax", required=True)
     statement_id = fields.Many2one("account.vat.period.end.statement", "VAT Settlement")
     amount = fields.Float(required=True, digits="Account")
 
@@ -791,8 +773,8 @@ class StatementCreditAccountLine(models.Model):
     _name = "statement.credit.account.line"
     _description = "VAT Settlement credit account line"
 
-    account_id = fields.Many2one("account.account", "Account", required=False)
-    tax_id = fields.Many2one("account.tax", "Tax", required=True)
+    account_id = fields.Many2one("account.account", required=False)
+    tax_id = fields.Many2one("account.tax", required=True)
     statement_id = fields.Many2one("account.vat.period.end.statement", "VAT Settlement")
     amount = fields.Float(required=True, digits="Account")
 
@@ -801,7 +783,7 @@ class StatementGenericAccountLine(models.Model):
     _name = "statement.generic.account.line"
     _description = "VAT Settlement generic account line"
 
-    account_id = fields.Many2one("account.account", "Account", required=True)
+    account_id = fields.Many2one("account.account", required=True)
     statement_id = fields.Many2one("account.vat.period.end.statement", "VAT Settlement")
     amount = fields.Float(required=True, digits="Account")
     name = fields.Char("Description")
